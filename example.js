@@ -300,7 +300,7 @@ function main() {
     if (!gl) { alert("WebGL isn't available"); return; }
 
     gl.viewport(0, 0, canvas.width, canvas.height);
-    gl.clearColor(1.0, 1.0, 1.0, 1.0);
+    gl.clearColor(0.149, 0.133, 0.333, 0.8);
     program = initShaders(gl, "vshader", "fshader");
     gl.useProgram(program);
 

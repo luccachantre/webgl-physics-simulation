@@ -1,42 +1,50 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <title>Particle Systems</title>
- 
-	<script id="vshader" type="x-shader/x-vertex">
-        attribute vec4 vPosition;
-        attribute vec4 vColor;
-        uniform mat4 modelMatrix;
-        varying vec4 fColor;
-        void main() {
-            gl_PointSize = 1.0;
-            gl_Position = modelMatrix * vPosition;
-            fColor = vColor;
-        }
-	</script>
-	
-	<script id="fshader" type="x-shader/x-fragment">
-        precision mediump float;
-        varying vec4 fColor;
-        void main() {
-            gl_FragColor = fColor;
-        }
-	</script>
-	
+    <link rel="stylesheet" href="styles.css" type="text/css" />
+
+    <script id="vshader" type="x-shader/x-vertex">
+      attribute vec4 vPosition;
+      attribute vec4 vColor;
+      uniform mat4 modelMatrix;
+      varying vec4 fColor;
+      void main() {
+          gl_PointSize = 1.0;
+          gl_Position = modelMatrix * vPosition;
+          fColor = vColor;
+      }
+    </script>
+
+    <script id="fshader" type="x-shader/x-fragment">
+      precision mediump float;
+      varying vec4 fColor;
+      void main() {
+          gl_FragColor = fColor;
+      }
+    </script>
+
     <script src="lib/webgl-utils.js"></script>
     <script src="lib/initShaders.js"></script>
     <script src="lib/MV.js"></script>
-    
+
     <script src="example.js"></script>
-
   </head>
- 
-  <body onload="main()">
-  
-    <canvas id="webgl" width="400" height="400">
-    Please use a browser that supports the "canvas" tag.
-    </canvas>
 
+  <body onload="main()">
+    <div class="main_container">
+      <h1>Particle Physics Simulation</h1>
+      <canvas id="webgl" width="600" height="600">
+        Please use a browser that supports the "canvas" tag.
+      </canvas>
+      <a
+        href="https://github.com/luccachantre/webgl-physics-simulation"
+        rel="noopener noreferrer"
+        target="_blank"
+        title="GitHub page for this project"
+        >See the GitHub</a
+      >
+    </div>
   </body>
 </html>
