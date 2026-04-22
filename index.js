@@ -166,9 +166,9 @@ class Particle {
                         forceMagnitude = -0.0015 / distance;
                     } else if (p.color == red) { //separation/cohesion
                         if (distance > 0.1){
-                            forceMagnitude = 0.0005;
+                            forceMagnitude = 0.0018;
                         } else if (distance <= 0.1) {
-                            forceMagnitude = -0.0005;
+                            forceMagnitude = -0.0015;
                         }
                     }
                 } else if (this.color == blue) {
@@ -178,9 +178,9 @@ class Particle {
                         forceMagnitude = -0.0015 / distance;
                     } else if (p.color == blue) { 
                         if (distance > 0.1){
-                            forceMagnitude = 0.0005;
+                            forceMagnitude = 0.0018;
                         } else if (distance <= 0.1) {
-                            forceMagnitude = -0.0005;
+                            forceMagnitude = -0.0015;
                         }
                     }
                 } else if (this.color == green) {
@@ -190,9 +190,9 @@ class Particle {
                         forceMagnitude = -0.0015 / distance;
                     } else if (p.color == green) { 
                         if (distance > 0.15){
-                            forceMagnitude = 0.0005;
+                            forceMagnitude = 0.0018;
                         } else if (distance <= 0.1) {
-                            forceMagnitude = -0.0005;
+                            forceMagnitude = -0.0015;
                         }
                     }
                 }
