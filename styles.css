@@ -3,10 +3,16 @@ body {
 }
 
 h1 {
-    margin: 50px 0 50px;
+    margin: 50px 0 5px;
     font-family: sans-serif;
     color: white;
     font-size: 50px;
+}
+
+h2 {
+    font-family: sans-serif;
+    color: rgb(226, 213, 30);
+    font-size: 30px;
 }
 
 canvas {
