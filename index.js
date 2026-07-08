@@ -23,20 +23,20 @@ var inColors = [];
 var vBuffer;
 var cBuffer;
 
-var obstacle = {
+const obstacle = {
     position: vec2(0.0, 0.0)
 };
 
-var obstaclePoints = [
+const obstaclePoints = [
     vec4(-0.1, -0.1, 0, 1),
-    vec4(0.1, -0.1, 0, 1),
-    vec4(0.1, 0.1, 0, 1),
+    vec4( 0.1, -0.1, 0, 1),
+    vec4( 0.1,  0.1, 0, 1),
     vec4(-0.1, -0.1, 0, 1),
-    vec4(0.1, 0.1, 0, 1),
-    vec4(-0.1, 0.1, 0, 1)
+    vec4( 0.1,  0.1, 0, 1),
+    vec4(-0.1,  0.1, 0, 1)
 ];
 
-var obstacleColors = [
+const obstacleColors = [
     [0.7, 0.7, 0.7, 1.0],
     [0.7, 0.7, 0.7, 1.0],
     [0.7, 0.7, 0.7, 1.0],
@@ -44,6 +44,15 @@ var obstacleColors = [
     [0.7, 0.7, 0.7, 1.0],
     [0.7, 0.7, 0.7, 1.0]
 ];
+
+const particleVertices = [
+    vec4(-radius, radius, 0, 1),
+    vec4(-radius, -radius, 0, 1),
+    vec4(radius, -radius, 0, 1),
+    vec4(-radius, radius, 0, 1),
+    vec4(radius, -radius, 0, 1),
+    vec4(radius, radius, 0, 1)
+]
 
 class Particle {
     constructor(position, velocity, color) {
@@ -62,12 +71,12 @@ class Particle {
         this.addCenterObjectForce();
 
         //limit max speed
-        let speed = Math.sqrt(this.velocity[0] * this.velocity[0] + this.velocity[1] * this.velocity[1]);
+        let speed = Math.sqrt(this.velocity[0]*this.velocity[0] + this.velocity[1]*this.velocity[1]);
 
         if (speed > this.maxSpeed) {
             this.velocity = scale(this.maxSpeed / speed, this.velocity);
         }
-
+        
         //position should be calculated only after velocity is updated based on all the forces
         this.position = add(this.position, scale(dt, this.velocity));
     }
@@ -77,7 +86,7 @@ class Particle {
      */
     handleWallCollisions() {
         /* FIX ME */
-        if (this.position[0] > 1) {
+        if (this.position[0] > 1) { 
             //this.velocity[0] = -this.velocity[0]; //bounce back
             this.position[0] = -1;
         }
@@ -108,30 +117,30 @@ class Particle {
         let yDistance = this.position[1] - p.position[1];
         let distanceBtwnPoints = Math.sqrt(xDistance * xDistance + yDistance * yDistance);
 
-
-
-        if (distanceBtwnPoints < 2 * radius) {
+        
+        
+        if (distanceBtwnPoints < 2 * radius) { 
             //update color
             //red + green = green
             //red + blue = red
             //green + blue = blue
-            switch (this.color) {
-                case red:
-                    if (p.color == green) {
+            switch (this.color){
+                case red: 
+                    if (p.color == green){
                         this.color = green;
                     } else if (p.color == blue) {
                         p.color = red;
                     }
                     break;
                 case green:
-                    if (p.color == blue) {
+                    if (p.color == blue){
                         this.color = blue;
                     } else if (p.color == red) {
                         p.color = green;
                     }
                     break;
                 case blue:
-                    if (p.color == red) {
+                    if (p.color == red){
                         this.color = red;
                     } else if (p.color == green) {
                         p.color = blue;
@@ -145,17 +154,17 @@ class Particle {
 
     addColorForces() {
         let totalForce = vec2(0.0, 0.0);
-
+        
         for (let p of particles) {
             if (p == this) continue; //check every particle but itself
-
+            
             let r = subtract(p.position, this.position);
-            let distance = Math.sqrt(r[0] * r[0] + r[1] * r[1]);
-
+            let distance = Math.sqrt(r[0]*r[0] + r[1]*r[1]);
+            
             if (distance < this.detectionRange && distance > 0) {
                 let rNorm = normalize(r);
                 let forceMagnitude = 0.0;
-
+                
                 //red is attracted to blue and repelled from green
                 //blue is attracted to green and repelled from red
                 //green is attracted to red and repelled from blue
@@ -165,7 +174,7 @@ class Particle {
                     } else if (p.color == green) {
                         forceMagnitude = -0.0015 / distance;
                     } else if (p.color == red) { //separation/cohesion
-                        if (distance > 0.1) {
+                        if (distance > 0.1){
                             forceMagnitude = 0.0018;
                         } else if (distance <= 0.1) {
                             forceMagnitude = -0.0015;
@@ -176,8 +185,8 @@ class Particle {
                         forceMagnitude = 0.0015 / distance;
                     } else if (p.color == red) {
                         forceMagnitude = -0.0015 / distance;
-                    } else if (p.color == blue) {
-                        if (distance > 0.1) {
+                    } else if (p.color == blue) { 
+                        if (distance > 0.1){
                             forceMagnitude = 0.0018;
                         } else if (distance <= 0.1) {
                             forceMagnitude = -0.0015;
@@ -188,89 +197,70 @@ class Particle {
                         forceMagnitude = 0.0015 / distance;
                     } else if (p.color == blue) {
                         forceMagnitude = -0.0015 / distance;
-                    } else if (p.color == green) {
-                        if (distance > 0.15) {
+                    } else if (p.color == green) { 
+                        if (distance > 0.15){
                             forceMagnitude = 0.0018;
                         } else if (distance <= 0.1) {
                             forceMagnitude = -0.0015;
                         }
                     }
                 }
-
+                
                 let force = scale(forceMagnitude, rNorm);
                 totalForce = add(totalForce, force);
             }
         }
-
+        
         this.velocity = add(this.velocity, totalForce);
     }
 
     addCenterObjectForce() {
         let totalForce = vec2(0.0, 0.0);
-
+        
         let r = subtract(this.position, obstacle.position);
-        let distance = Math.sqrt(r[0] * r[0] + r[1] * r[1]);
-
-
+        let distance = Math.sqrt(r[0]*r[0] + r[1]*r[1]);
+        
+        
         if (distance < this.detectionRange && distance > 0) {
             let rNorm = normalize(r);
-
+            
             let f = 0.001 / (distance * distance);
             let Ff = scale(f, rNorm);
             totalForce = add(totalForce, Ff);
         }
-
-
+        
+        
         this.velocity = add(this.velocity, totalForce);
-    }
+    } 
 
     // Draw particle as a point
-    render() {
-
+    draw() {
         let offset = radius;
 
-        // let tr = vec4(this.position[0] + offset, this.position[1] + offset, 0, 1);
-        // let tl = vec4(this.position[0] - offset, this.position[1] + offset, 0, 1);
-        // let br = vec4(this.position[0] + offset, this.position[1] - offset, 0, 1);
-        // let bl = vec4(this.position[0] - offset, this.position[1] - offset, 0, 1);
-
-        //initialize every square at the origin, then translate to position
-        //instead of initializing at position
-        //then translating to origin,
-        //then rotating,
-        //then translating back to position
-        let tr = vec4(offset, offset, 0, 1);
-        let tl = vec4(-offset, offset, 0, 1);
-        let br = vec4(offset, -offset, 0, 1);
-        let bl = vec4(-offset, -offset, 0, 1);
 
 
         let angle = Math.atan2(this.velocity[1], this.velocity[0]);
         let rotMatrix = rotateZ(angle * (180 / Math.PI));
         let translateMatrix = translate(this.position[0], this.position[1], 0);
         let finalMatrix = mult(translateMatrix, rotMatrix);
-
+        
         gl.uniformMatrix4fv(modelMatrixLoc, false, flatten(finalMatrix));
 
-        points.push(tl, bl, br, tl, br, tr);
         colors.push(this.color, this.color, this.color, this.color, this.color, this.color);
-
-        gl.bindBuffer(gl.ARRAY_BUFFER, vBuffer);
-        gl.bufferData(gl.ARRAY_BUFFER, flatten(points), gl.STATIC_DRAW);
-
+        
         gl.bindBuffer(gl.ARRAY_BUFFER, cBuffer);
         gl.bufferData(gl.ARRAY_BUFFER, flatten(colors), gl.STATIC_DRAW);
+        
+        gl.drawArrays(gl.TRIANGLES, 0, particleVertices.length);
 
-        gl.drawArrays(gl.TRIANGLES, 0, points.length);
-
-        points = [];
+        //points = [];
         colors = [];
 
         //direction indicator vertices
-        let trA = vec4(offset / 2 + 0.016, offset / 2, 0, 1);
-        let tlA = vec4(-offset / 2 + 0.016, offset / 2, 0, 1);
-        let brA = vec4(offset / 2 + 0.016, -offset / 2, 0, 1);
-        let blA = vec4(-offset / 2 + 0.016, -offset / 2, 0, 1);
+        let trA = vec4(offset/2 + 0.016, offset/2, 0, 1);
+        let tlA = vec4(-offset/2 + 0.016, offset/2, 0, 1);
+        let brA = vec4(offset/2 + 0.016, -offset/2, 0, 1);
+        let blA = vec4(-offset/2 + 0.016, -offset/2, 0, 1);
 
         let black = [1, 1, 1, 0.4];
 
@@ -279,10 +269,10 @@ class Particle {
 
         gl.bindBuffer(gl.ARRAY_BUFFER, vBuffer);
         gl.bufferData(gl.ARRAY_BUFFER, flatten(inPoints), gl.STATIC_DRAW);
-
+        
         gl.bindBuffer(gl.ARRAY_BUFFER, cBuffer);
         gl.bufferData(gl.ARRAY_BUFFER, flatten(inColors), gl.STATIC_DRAW);
-
+        
         gl.drawArrays(gl.TRIANGLES, 0, inPoints.length);
 
         inPoints = [];
@@ -292,6 +282,7 @@ class Particle {
 
 var modelMatrix;
 var modelMatrixLoc;
+let particleBuffer;
 
 // Initialize WebGL and simulation
 function main() {
@@ -304,10 +295,13 @@ function main() {
     program = initShaders(gl, "vshader", "fshader");
     gl.useProgram(program);
 
-    // Allocate buffer for one particle position
     vBuffer = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, vBuffer);
     gl.bufferData(gl.ARRAY_BUFFER, 0, gl.STATIC_DRAW);
+
+    particleBuffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, particleBuffer);
+    gl.bufferData(gl.ARRAY_BUFFER, flatten(particleVertices), gl.STATIC_DRAW);
 
     const vPosition = gl.getAttribLocation(program, "vPosition");
     gl.vertexAttribPointer(vPosition, 4, gl.FLOAT, false, 0, 0);
@@ -319,11 +313,11 @@ function main() {
 
     const vColor = gl.getAttribLocation(program, "vColor");
     gl.vertexAttribPointer(vColor, 4, gl.FLOAT, false, 0, 0);
-    gl.enableVertexAttribArray(vColor);
+    gl.enableVertexAttribArray(vColor); 
 
     modelMatrix = mat4();
-    modelMatrixLoc = gl.getUniformLocation(program, "modelMatrix");
-    gl.uniformMatrix4fv(modelMatrixLoc, false, flatten(modelMatrix));
+	modelMatrixLoc = gl.getUniformLocation(program, "modelMatrix");
+	gl.uniformMatrix4fv(modelMatrixLoc, false, flatten(modelMatrix));
 
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
@@ -332,17 +326,17 @@ function main() {
     // Create particles with random positions and velocities
     for (let i = 0; i < numParticles; ++i) {
         let color = [0, 0, 0, 1];
-        switch (i % 3) {
-            case 0:
-                color = red;
-                break;
-            case 1:
-                color = green;
-                break;
-            case 2:
-                color = blue;
-                break;
-        }
+    switch (i % 3) {
+        case 0: 
+            color = red; 
+            break;
+        case 1: 
+            color = green; 
+            break;
+        case 2: 
+            color = blue; 
+            break;
+    }
         let position = vec2(Math.random() * 2 - 1, Math.random() * 2 - 1);
         let velocity = vec2((Math.random() - 0.5) * 0.5, (Math.random() - 0.5) * 0.5);
         particles.push(new Particle(position, velocity, color));
@@ -375,10 +369,10 @@ function render() {
     //draw obstacle
     gl.bindBuffer(gl.ARRAY_BUFFER, vBuffer);
     gl.bufferData(gl.ARRAY_BUFFER, flatten(obstaclePoints), gl.STATIC_DRAW);
-
+    
     gl.bindBuffer(gl.ARRAY_BUFFER, cBuffer);
     gl.bufferData(gl.ARRAY_BUFFER, flatten(obstacleColors), gl.STATIC_DRAW);
-
+    
     gl.drawArrays(gl.TRIANGLES, 0, obstaclePoints.length);
 
 
@@ -387,7 +381,7 @@ function render() {
     for (let p of particles) {
         p.handleWallCollisions();
         p.update(dt);
-        p.render();
+        p.draw();
     }
 
     requestAnimationFrame(render);
