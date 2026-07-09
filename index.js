@@ -27,7 +27,7 @@ const obstacle = {
     position: vec2(0.0, 0.0)
 };
 
-const obstaclePoints = [
+const obstacleVertices = [
     vec4(-0.1, -0.1, 0, 1),
     vec4( 0.1, -0.1, 0, 1),
     vec4( 0.1,  0.1, 0, 1),
@@ -53,6 +53,17 @@ const particleVertices = [
     vec4(radius, -radius, 0, 1),
     vec4(radius, radius, 0, 1)
 ]
+
+const indicatorVertices = [
+    vec4(-radius / 2 + 0.016, radius / 2, 0, 1),
+    vec4(-radius / 2 + 0.016, -radius / 2, 0, 1),
+    vec4(radius / 2 + 0.016, -radius / 2, 0, 1),
+    vec4(-radius / 2 + 0.016, radius / 2, 0, 1),
+    vec4(radius / 2 + 0.016, -radius / 2, 0, 1),
+    vec4(radius / 2 + 0.016, radius / 2, 0, 1)
+]
+
+const white = [1, 1, 1, 0.4];
 
 class Particle {
     constructor(position, velocity, color) {
@@ -257,25 +268,25 @@ class Particle {
         colors = [];
 
         //direction indicator vertices
-        let trA = vec4(offset/2 + 0.016, offset/2, 0, 1);
-        let tlA = vec4(-offset/2 + 0.016, offset/2, 0, 1);
-        let brA = vec4(offset/2 + 0.016, -offset/2, 0, 1);
-        let blA = vec4(-offset/2 + 0.016, -offset/2, 0, 1);
+        // let trA = vec4(offset/2 + 0.016, offset/2, 0, 1);
+        // let tlA = vec4(-offset/2 + 0.016, offset/2, 0, 1);
+        // let brA = vec4(offset/2 + 0.016, -offset/2, 0, 1);
+        // let blA = vec4(-offset/2 + 0.016, -offset/2, 0, 1);
 
         let black = [1, 1, 1, 0.4];
 
-        inPoints.push(tlA, blA, brA, tlA, brA, trA);
+        //inPoints.push(tlA, blA, brA, tlA, brA, trA);
         inColors.push(black, black, black, black, black, black);
 
-        gl.bindBuffer(gl.ARRAY_BUFFER, vBuffer);
-        gl.bufferData(gl.ARRAY_BUFFER, flatten(inPoints), gl.STATIC_DRAW);
+        gl.bindBuffer(gl.ARRAY_BUFFER, indicatorBuffer);
+        gl.bufferData(gl.ARRAY_BUFFER, flatten(indicatorVertices), gl.STATIC_DRAW);
         
         gl.bindBuffer(gl.ARRAY_BUFFER, cBuffer);
         gl.bufferData(gl.ARRAY_BUFFER, flatten(inColors), gl.STATIC_DRAW);
         
-        gl.drawArrays(gl.TRIANGLES, 0, inPoints.length);
+        gl.drawArrays(gl.TRIANGLES, 0, indicatorVertices.length);
 
-        inPoints = [];
+        //inPoints = [];
         inColors = [];
     }
 }
@@ -283,6 +294,8 @@ class Particle {
 var modelMatrix;
 var modelMatrixLoc;
 let particleBuffer;
+let obstacleBuffer;
+let indicatorBuffer;
 
 // Initialize WebGL and simulation
 function main() {
@@ -300,6 +313,10 @@ function main() {
     gl.bufferData(gl.ARRAY_BUFFER, 0, gl.STATIC_DRAW);
 
     particleBuffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, particleBuffer);
+    gl.bufferData(gl.ARRAY_BUFFER, flatten(particleVertices), gl.STATIC_DRAW);
+
+    indicatorBuffer = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, particleBuffer);
     gl.bufferData(gl.ARRAY_BUFFER, flatten(particleVertices), gl.STATIC_DRAW);
 
@@ -368,12 +385,12 @@ function render() {
 
     //draw obstacle
     gl.bindBuffer(gl.ARRAY_BUFFER, vBuffer);
-    gl.bufferData(gl.ARRAY_BUFFER, flatten(obstaclePoints), gl.STATIC_DRAW);
+    gl.bufferData(gl.ARRAY_BUFFER, flatten(obstacleVertices), gl.STATIC_DRAW);
     
     gl.bindBuffer(gl.ARRAY_BUFFER, cBuffer);
     gl.bufferData(gl.ARRAY_BUFFER, flatten(obstacleColors), gl.STATIC_DRAW);
     
-    gl.drawArrays(gl.TRIANGLES, 0, obstaclePoints.length);
+    gl.drawArrays(gl.TRIANGLES, 0, obstacleVertices.length);
 
 
     handleCollisionsBetweenParticles();
