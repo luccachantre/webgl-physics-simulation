@@ -12,6 +12,8 @@ const blue = [0, 0, 1, 1];
 
 let program;
 
+let vPosition;
+
 var points = [];
 var colors = [];
 
@@ -20,7 +22,6 @@ var colors = [];
 var inPoints = [];
 var inColors = [];
 
-var vBuffer;
 var cBuffer;
 
 const obstacle = {
@@ -257,6 +258,10 @@ class Particle {
         
         gl.uniformMatrix4fv(modelMatrixLoc, false, flatten(finalMatrix));
 
+        gl.bindBuffer(gl.ARRAY_BUFFER, particleBuffer);
+
+        gl.vertexAttribPointer(vPosition, 4, gl.FLOAT, false, 0, 0);
+
         colors.push(this.color, this.color, this.color, this.color, this.color, this.color);
         
         gl.bindBuffer(gl.ARRAY_BUFFER, cBuffer);
@@ -279,7 +284,8 @@ class Particle {
         inColors.push(black, black, black, black, black, black);
 
         gl.bindBuffer(gl.ARRAY_BUFFER, indicatorBuffer);
-        gl.bufferData(gl.ARRAY_BUFFER, flatten(indicatorVertices), gl.STATIC_DRAW);
+
+        gl.vertexAttribPointer(vPosition, 4, gl.FLOAT, false, 0, 0);
         
         gl.bindBuffer(gl.ARRAY_BUFFER, cBuffer);
         gl.bufferData(gl.ARRAY_BUFFER, flatten(inColors), gl.STATIC_DRAW);
@@ -308,8 +314,8 @@ function main() {
     program = initShaders(gl, "vshader", "fshader");
     gl.useProgram(program);
 
-    vBuffer = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, vBuffer);
+    obstacleBuffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, obstacleBuffer);
     gl.bufferData(gl.ARRAY_BUFFER, 0, gl.STATIC_DRAW);
 
     particleBuffer = gl.createBuffer();
@@ -317,10 +323,10 @@ function main() {
     gl.bufferData(gl.ARRAY_BUFFER, flatten(particleVertices), gl.STATIC_DRAW);
 
     indicatorBuffer = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, particleBuffer);
-    gl.bufferData(gl.ARRAY_BUFFER, flatten(particleVertices), gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, indicatorBuffer);
+    gl.bufferData(gl.ARRAY_BUFFER, flatten(indicatorVertices), gl.STATIC_DRAW);
 
-    const vPosition = gl.getAttribLocation(program, "vPosition");
+    vPosition = gl.getAttribLocation(program, "vPosition");
     gl.vertexAttribPointer(vPosition, 4, gl.FLOAT, false, 0, 0);
     gl.enableVertexAttribArray(vPosition);
 
@@ -383,9 +389,12 @@ function render() {
     //reset modelMatrix
     gl.uniformMatrix4fv(modelMatrixLoc, false, flatten(mat4()));
 
+    
+
     //draw obstacle
-    gl.bindBuffer(gl.ARRAY_BUFFER, vBuffer);
+    gl.bindBuffer(gl.ARRAY_BUFFER, obstacleBuffer);
     gl.bufferData(gl.ARRAY_BUFFER, flatten(obstacleVertices), gl.STATIC_DRAW);
+    gl.vertexAttribPointer(vPosition, 4, gl.FLOAT, false, 0, 0);
     
     gl.bindBuffer(gl.ARRAY_BUFFER, cBuffer);
     gl.bufferData(gl.ARRAY_BUFFER, flatten(obstacleColors), gl.STATIC_DRAW);
