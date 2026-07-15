@@ -7,7 +7,7 @@
 
     <script id="vshader" type="x-shader/x-vertex">
       attribute vec4 vPosition;
-      attribute vec4 vColor;
+      uniform vec4 vColor;
       uniform mat4 modelMatrix;
       varying vec4 fColor;
       void main() {

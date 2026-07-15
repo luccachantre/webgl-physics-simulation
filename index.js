@@ -9,20 +9,12 @@ const canvasSize = 1.0; // coordinate range from -1 to 1
 const red = [1, 0, 0, 1];
 const green = [0, 1, 0, 1];
 const blue = [0, 0, 1, 1];
+const obstacleColor = [0.7, 0.7, 0.7, 1.0];
+const white = [1, 1, 1, 0.4];
 
 let program;
 
 let vPosition;
-
-var points = [];
-var colors = [];
-
-//indicator points and colors
-//for direction
-var inPoints = [];
-var inColors = [];
-
-var cBuffer;
 
 const obstacle = {
     position: vec2(0.0, 0.0)
@@ -35,15 +27,6 @@ const obstacleVertices = [
     vec4(-0.1, -0.1, 0, 1),
     vec4( 0.1,  0.1, 0, 1),
     vec4(-0.1,  0.1, 0, 1)
-];
-
-const obstacleColors = [
-    [0.7, 0.7, 0.7, 1.0],
-    [0.7, 0.7, 0.7, 1.0],
-    [0.7, 0.7, 0.7, 1.0],
-    [0.7, 0.7, 0.7, 1.0],
-    [0.7, 0.7, 0.7, 1.0],
-    [0.7, 0.7, 0.7, 1.0]
 ];
 
 const particleVertices = [
@@ -62,9 +45,7 @@ const indicatorVertices = [
     vec4(-radius / 2 + 0.016, radius / 2, 0, 1),
     vec4(radius / 2 + 0.016, -radius / 2, 0, 1),
     vec4(radius / 2 + 0.016, radius / 2, 0, 1)
-]
-
-const white = [1, 1, 1, 0.4];
+];
 
 class Particle {
     constructor(position, velocity, color) {
@@ -97,7 +78,6 @@ class Particle {
      *  Handles collisions between this particle and the four walls
      */
     handleWallCollisions() {
-        /* FIX ME */
         if (this.position[0] > 1) { 
             //this.velocity[0] = -this.velocity[0]; //bounce back
             this.position[0] = -1;
@@ -124,7 +104,6 @@ class Particle {
      * @param p The other particle used for collision detection.
      */
     handleParticleCollisions(p) {
-        /* FIX ME */
         let xDistance = this.position[0] - p.position[0];
         let yDistance = this.position[1] - p.position[1];
         let distanceBtwnPoints = Math.sqrt(xDistance * xDistance + yDistance * yDistance);
@@ -187,7 +166,7 @@ class Particle {
                         forceMagnitude = -0.0015 / distance;
                     } else if (p.color == red) { //separation/cohesion
                         if (distance > 0.1){
-                            forceMagnitude = 0.0018;
+                            forceMagnitude = 0.0005;
                         } else if (distance <= 0.1) {
                             forceMagnitude = -0.0015;
                         }
@@ -199,9 +178,9 @@ class Particle {
                         forceMagnitude = -0.0015 / distance;
                     } else if (p.color == blue) { 
                         if (distance > 0.1){
-                            forceMagnitude = 0.0018;
+                            forceMagnitude = 0.0005;
                         } else if (distance <= 0.1) {
-                            forceMagnitude = -0.0015;
+                            forceMagnitude = -0.0015
                         }
                     }
                 } else if (this.color == green) {
@@ -210,8 +189,8 @@ class Particle {
                     } else if (p.color == blue) {
                         forceMagnitude = -0.0015 / distance;
                     } else if (p.color == green) { 
-                        if (distance > 0.15){
-                            forceMagnitude = 0.0018;
+                        if (distance > 0.1){
+                            forceMagnitude = 0.0005;
                         } else if (distance <= 0.1) {
                             forceMagnitude = -0.0015;
                         }
@@ -249,51 +228,26 @@ class Particle {
     draw() {
         let offset = radius;
 
-
-
         let angle = Math.atan2(this.velocity[1], this.velocity[0]);
         let rotMatrix = rotateZ(angle * (180 / Math.PI));
         let translateMatrix = translate(this.position[0], this.position[1], 0);
         let finalMatrix = mult(translateMatrix, rotMatrix);
-        
         gl.uniformMatrix4fv(modelMatrixLoc, false, flatten(finalMatrix));
 
         gl.bindBuffer(gl.ARRAY_BUFFER, particleBuffer);
-
         gl.vertexAttribPointer(vPosition, 4, gl.FLOAT, false, 0, 0);
-
-        colors.push(this.color, this.color, this.color, this.color, this.color, this.color);
         
-        gl.bindBuffer(gl.ARRAY_BUFFER, cBuffer);
-        gl.bufferData(gl.ARRAY_BUFFER, flatten(colors), gl.STATIC_DRAW);
+        gl.uniform4fv(colorLoc, this.color)
         
         gl.drawArrays(gl.TRIANGLES, 0, particleVertices.length);
 
-        //points = [];
-        colors = [];
-
-        //direction indicator vertices
-        // let trA = vec4(offset/2 + 0.016, offset/2, 0, 1);
-        // let tlA = vec4(-offset/2 + 0.016, offset/2, 0, 1);
-        // let brA = vec4(offset/2 + 0.016, -offset/2, 0, 1);
-        // let blA = vec4(-offset/2 + 0.016, -offset/2, 0, 1);
-
-        let black = [1, 1, 1, 0.4];
-
-        //inPoints.push(tlA, blA, brA, tlA, brA, trA);
-        inColors.push(black, black, black, black, black, black);
 
         gl.bindBuffer(gl.ARRAY_BUFFER, indicatorBuffer);
-
         gl.vertexAttribPointer(vPosition, 4, gl.FLOAT, false, 0, 0);
         
-        gl.bindBuffer(gl.ARRAY_BUFFER, cBuffer);
-        gl.bufferData(gl.ARRAY_BUFFER, flatten(inColors), gl.STATIC_DRAW);
+        gl.uniform4fv(colorLoc, white);
         
         gl.drawArrays(gl.TRIANGLES, 0, indicatorVertices.length);
-
-        //inPoints = [];
-        inColors = [];
     }
 }
 
@@ -302,6 +256,8 @@ var modelMatrixLoc;
 let particleBuffer;
 let obstacleBuffer;
 let indicatorBuffer;
+
+let colorLoc;
 
 // Initialize WebGL and simulation
 function main() {
@@ -316,7 +272,7 @@ function main() {
 
     obstacleBuffer = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, obstacleBuffer);
-    gl.bufferData(gl.ARRAY_BUFFER, 0, gl.STATIC_DRAW);
+    gl.bufferData(gl.ARRAY_BUFFER, flatten(obstacleVertices), gl.STATIC_DRAW);
 
     particleBuffer = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, particleBuffer);
@@ -330,13 +286,8 @@ function main() {
     gl.vertexAttribPointer(vPosition, 4, gl.FLOAT, false, 0, 0);
     gl.enableVertexAttribArray(vPosition);
 
-    cBuffer = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, cBuffer);
-    gl.bufferData(gl.ARRAY_BUFFER, 0, gl.STATIC_DRAW);
-
-    const vColor = gl.getAttribLocation(program, "vColor");
-    gl.vertexAttribPointer(vColor, 4, gl.FLOAT, false, 0, 0);
-    gl.enableVertexAttribArray(vColor); 
+    colorLoc = gl.getUniformLocation(program, "vColor");
+    //we can make this uniform and not attrib because every object is a solid color
 
     modelMatrix = mat4();
 	modelMatrixLoc = gl.getUniformLocation(program, "modelMatrix");
@@ -383,21 +334,14 @@ function render() {
     gl.clear(gl.COLOR_BUFFER_BIT);
     const dt = 0.01;
 
-    points = [];
-    colors = [];
-
     //reset modelMatrix
     gl.uniformMatrix4fv(modelMatrixLoc, false, flatten(mat4()));
 
-    
-
     //draw obstacle
     gl.bindBuffer(gl.ARRAY_BUFFER, obstacleBuffer);
-    gl.bufferData(gl.ARRAY_BUFFER, flatten(obstacleVertices), gl.STATIC_DRAW);
     gl.vertexAttribPointer(vPosition, 4, gl.FLOAT, false, 0, 0);
     
-    gl.bindBuffer(gl.ARRAY_BUFFER, cBuffer);
-    gl.bufferData(gl.ARRAY_BUFFER, flatten(obstacleColors), gl.STATIC_DRAW);
+    gl.uniform4fv(colorLoc, obstacleColor);
     
     gl.drawArrays(gl.TRIANGLES, 0, obstacleVertices.length);
 
