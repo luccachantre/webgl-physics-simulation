@@ -62,7 +62,7 @@ class Particle {
 
         this.addColorForces();
         this.addCenterObjectForce();
-        //this.addMouseForce();
+        this.addMouseForce();
 
         //limit max speed
         let speed = Math.sqrt(this.velocity[0]*this.velocity[0] + this.velocity[1]*this.velocity[1]);
@@ -228,7 +228,24 @@ class Particle {
     addMouseForce() {
         //I think this will be mostly the same as the add center object force, 
         //just replacing object with mouse
-        
+        let totalForce = vec2(0.0, 0.0);
+
+        let r = subtract(this.position, mousePosition);
+        let distance = Math.sqrt(r[0] * r[0] + r[1] * r[1]);
+
+
+        if (distance < this.detectionRange && distance > 0) {
+            let rNorm = normalize(r);
+
+            let magnitude = 0.001;
+
+            let f = magnitude / (distance * distance);
+            let Ff = scale(f, rNorm);
+            totalForce = add(totalForce, Ff);
+        }
+
+
+        this.velocity = add(this.velocity, totalForce);
     }
 
     // Draw particle as a point
@@ -329,8 +346,23 @@ function main() {
     }
 
     canvas.addEventListener("mousemove", (event) => {
-        mousePosition[0] = event.clientX;
-        mousePosition[1] = event.clientY;
+        //get canvas position in pixels
+        const rect = canvas.getBoundingClientRect();
+        
+        //convert mouse's browser location to it's location relative to canvas
+        const x = event.clientX - rect.left;
+        const y = event.clientY - rect.top;
+
+        //convert to normalized webgl coordinates (from -1 to 1, not just pixel distance)
+        mousePosition[0] = (x / rect.width) * 2 - 1;
+        mousePosition[1] = -((y / rect.height) * 2 - 1);
+    })
+
+    //keydown event just for checking mousePosition
+    document.addEventListener("keydown", (event) => {
+        if (event.key === 'a') {
+            console.log(mousePosition);
+        }
     })
 
     render();
