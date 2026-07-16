@@ -9,3 +9,13 @@ if Blue catches green, it will change it's color to green, and so on with the ot
 every object has a detection radius, if another object reaches that radius, the attraction and repelling forces get applied to the objects and their new velocities are calculated and applied as well
 
 all objects avoid the grey square in the middle
+
+### Features
+
+New feature in progress: mouse cursor also repels objects as it moves around the screen. 
+
+So the idea is to simply add a new particle function, "addMouseForce", that will also be called in update. It will essentially be the same as addObjectForce but using the mouse position instead of the object position. 
+
+We will create a global mousePosition variable, and create a canvas eventlistener for the "mousemove" event. everytime the mouse moves, we will grab its new position and update the mousePosition variable. 
+
+the addMouseForce function will simply read the mousePosition and use that to determine if a particle is close enough to it to have a force applied to it

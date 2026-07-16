@@ -62,6 +62,7 @@ class Particle {
 
         this.addColorForces();
         this.addCenterObjectForce();
+        //this.addMouseForce();
 
         //limit max speed
         let speed = Math.sqrt(this.velocity[0]*this.velocity[0] + this.velocity[1]*this.velocity[1]);
@@ -222,7 +223,13 @@ class Particle {
         
         
         this.velocity = add(this.velocity, totalForce);
-    } 
+    }
+
+    addMouseForce() {
+        //I think this will be mostly the same as the add center object force, 
+        //just replacing object with mouse
+        
+    }
 
     // Draw particle as a point
     draw() {
@@ -259,9 +266,14 @@ let indicatorBuffer;
 
 let colorLoc;
 
+let mousePosition = vec2(100.0, 100.0); 
+//start the mouse position away from zero 
+// so theres not an invisible force when you load the paeg and dont move the mouse
+
 // Initialize WebGL and simulation
 function main() {
     const canvas = document.getElementById("webgl");
+
     gl = WebGLUtils.setupWebGL(canvas, null);
     if (!gl) { alert("WebGL isn't available"); return; }
 
@@ -315,6 +327,11 @@ function main() {
         let velocity = vec2((Math.random() - 0.5) * 0.5, (Math.random() - 0.5) * 0.5);
         particles.push(new Particle(position, velocity, color));
     }
+
+    canvas.addEventListener("mousemove", (event) => {
+        mousePosition[0] = event.clientX;
+        mousePosition[1] = event.clientY;
+    })
 
     render();
 }
